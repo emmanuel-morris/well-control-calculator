@@ -1,25 +1,23 @@
 # Well Control Calculator
 
-A small website for quick well control checks in oilfield (field) units. It works out hydrostatic pressure, analyses a kick and builds the main numbers of a kill sheet, converts any pressure into an equivalent mud weight, and converts between common oilfield units. Every calculator shows its formula and defines each variable, so the answers can be checked by hand. It is built with plain HTML, CSS and JavaScript, with no frameworks or libraries.
+A browser-based calculator for standard well control checks in field units: hydrostatic pressure, kick analysis and kill sheet, equivalent mud weight, MAASP and unit conversions. Plain HTML, CSS and JavaScript; no frameworks or libraries.
 
-**Live site:** https://emmyrollz.github.io/well-control-calculator
+**Live site:** https://emmanuel-morris.github.io/well-control-calculator/
 
-![Kick Analysis and Kill Sheet card with the worked example loaded](https://github.com/user-attachments/assets/a8d526b0-563c-4205-9228-6b34722dfb8c)
+![Kick & Kill Sheet tab with the worked example loaded](preview.png)
 
 ## Features
 
-- **01 Hydrostatic Pressure:** pressure at the bottom of a mud column, and the mud's pressure gradient.
-- **02 Kick Analysis & Kill Sheet:** formation pressure, kill mud weight (exact, and rounded up to the next 0.1 ppg for mixing), and initial and final circulating pressures when the slow circulating rate pressure is known.
-- **03 Equivalent Mud Weight:** converts a pressure at a depth into a mud weight.
-- **04 Oilfield Unit Converter:** ppg ↔ SG, psi ↔ bar and ft ↔ m, updating live as you type.
-- **Load example** and **Clear** buttons on every card, and a plain-English sentence explaining each result.
-- **Input checks:** blank, negative, zero-depth and zero-mud-weight inputs show a friendly red message instead of a wrong answer.
-- A short **"How well control works"** section explaining the ideas behind the numbers.
-- Works on phones, tablets and desktops, with labelled inputs, visible keyboard focus and screen-reader announcements for results.
+- **Hydrostatic:** hydrostatic pressure and pressure gradient.
+- **Kick & Kill Sheet:** formation pressure, kill mud weight (calculated, and rounded up to the next 0.1 ppg for mixing), ICP and FCP when SCRP is entered. If SIDPP is zero, no weight-up is calculated and a note explains why.
+- **Print kill sheet:** one-page printout with inputs, formulas, results, date and time.
+- **EMW:** converts a pressure at depth to an equivalent mud weight.
+- **MAASP:** maximum allowable annular surface pressure from the leak-off test. Warns if mud weight is at or above the leak-off EMW.
+- **Units:** ppg ↔ SG, psi ↔ bar, ft ↔ m, updating as you type.
+- Load example and Clear on every tab. Blank, zero and negative inputs are rejected with a message.
+- Keyboard-accessible tabs; works on phones.
 
 ## Formulas
-
-All values are in field units.
 
 | Quantity | Formula |
 |---|---|
@@ -30,68 +28,51 @@ All values are in field units.
 | Initial circulating pressure | ICP = SCRP + SIDPP |
 | Final circulating pressure | FCP = SCRP × KMW ÷ OMW |
 | Equivalent mud weight | EMW = P ÷ (0.052 × TVD) |
-| Unit conversions | SG = ppg ÷ 8.33 · 1 bar = 14.5038 psi · 1 ft = 0.3048 m |
+| MAASP | MAASP = (LOT EMW − MW) × 0.052 × Shoe TVD |
+| Conversions | SG = ppg ÷ 8.33; 1 bar = 14.5038 psi; 1 ft = 0.3048 m |
 
-**Variables**
-
-- **P**: pressure (psi)
-- **MW**: mud weight (ppg, pounds per gallon)
-- **TVD**: true vertical depth (ft)
-- **0.052**: converts ppg into psi/ft
-- **Pf**: formation pressure (psi)
-- **SIDPP**: shut-in drill pipe pressure (psi)
-- **OMW**: original mud weight (ppg)
-- **KMW**: kill mud weight (ppg). The site rounds it up to the next 0.1 ppg, as is done in practice, and uses that rounded value in FCP.
-- **SCRP**: slow circulating rate pressure (psi)
-- **ICP / FCP**: initial / final circulating pressure (psi)
-- **EMW**: equivalent mud weight (ppg)
-- **SG**: specific gravity (density compared with fresh water, which weighs 8.33 ppg)
+Variables: P = pressure (psi); MW = mud weight (ppg); TVD = true vertical depth (ft); 0.052 converts ppg to psi/ft; Pf = formation pressure (psi); SIDPP = shut-in drill pipe pressure (psi); OMW = original mud weight (ppg); KMW = kill mud weight (ppg), rounded up to the next 0.1 ppg and that value used in FCP; SCRP = slow circulating rate pressure (psi); ICP / FCP = initial / final circulating pressure (psi); EMW = equivalent mud weight (ppg); MAASP = maximum allowable annular surface pressure (psi); LOT EMW = leak-off test equivalent mud weight (ppg); Shoe TVD = casing shoe true vertical depth (ft); SG = specific gravity.
 
 ## Worked example
 
-These are the values used by the **Load example** buttons.
+Inputs: TVD 10,000 ft, OMW 10 ppg, SIDPP 520 psi, SCRP 600 psi. MAASP inputs: LOT EMW 14.0 ppg, MW 10.0 ppg, shoe TVD 5,000 ft.
 
-Inputs: TVD = 10,000 ft, OMW = 10 ppg, SIDPP = 520 psi, SCRP = 600 psi
-
-| Step | Working | Result |
+| Quantity | Working | Result |
 |---|---|---|
-| Hydrostatic pressure | 0.052 × 10 × 10,000 | **5,200 psi** |
-| Pressure gradient | 0.052 × 10 | **0.52 psi/ft** |
-| Formation pressure | 520 + 5,200 | **5,720 psi** |
-| Kill mud weight | 10 + 520 ÷ (0.052 × 10,000) = 10 + 1.0 | **11.0 ppg** |
-| Initial circulating pressure | 600 + 520 | **1,120 psi** |
-| Final circulating pressure | 600 × 11.0 ÷ 10 | **660 psi** |
-| EMW of 5,720 psi at 10,000 ft | 5,720 ÷ (0.052 × 10,000) | **11.0 ppg** |
+| Hydrostatic pressure | 0.052 × 10 × 10,000 | 5,200 psi |
+| Pressure gradient | 0.052 × 10 | 0.52 psi/ft |
+| Formation pressure | 520 + 5,200 | 5,720 psi |
+| Kill mud weight | 10 + 520 ÷ 520 | 11.0 ppg |
+| ICP | 600 + 520 | 1,120 psi |
+| FCP | 600 × 11.0 ÷ 10 | 660 psi |
+| EMW (5,720 psi at 10,000 ft) | 5,720 ÷ 520 | 11.0 ppg |
+| MAASP | (14.0 − 10.0) × 0.052 × 5,000 | 1,040 psi |
 
-## How to run it locally
+## Run locally
 
-1. Download or clone this repository.
-2. Open `index.html` in any web browser.
+Download the repository and open `index.html` in a browser. Nothing to install.
 
-You don't need to install or build anything.
-
-## Project structure
+## Files
 
 ```
-index.html   page structure and content
-style.css    colours, layout and phone/tablet styles
-script.js    calculations, input checks and results
-README.md    this file
+index.html    page structure, tabs and calculators
+style.css     layout, phone and print styles
+script.js     calculations, input checks, tabs and print sheet
+favicon.svg   browser tab icon
+preview.png   link preview image
 ```
-
-In `script.js`, the maths lives in small "pure" functions (numbers in, result out), kept separate from the code that reads the page and shows the results.
 
 ## What I learned
 
-- **Separating logic from the page.** I kept every formula in its own small function that only takes numbers and returns a number. This made the maths easy to test against my hand calculations before I connected it to any buttons.
-- **Validating input properly.** A calculator that quietly divides by zero or accepts a negative depth gives answers that look right but aren't. I learned to check every input first and explain what is wrong in plain language.
-- **Floating-point numbers.** Rounding kill mud weight *up* to the next 0.1 ppg looked simple, but computers store decimals slightly imprecisely, so 11.0 could round up to 11.1. I fixed this by tidying the number before rounding.
-- **Responsive layout with CSS Grid and Flexbox.** Each card shows two columns on a laptop and one stacked column on a phone, using a media query.
-- **Accessibility basics.** I used proper labels, visible focus outlines for keyboard users and `aria-live` so screen readers announce new results.
-- **Well control itself.** Building the kill sheet made me understand *why* the formulas work: why the drill pipe side gives formation pressure, and why the pump pressure falls from ICP to FCP during a kill.
+- Keeping the formulas in small functions that only take numbers made them easy to check against hand calculations.
+- Input checks matter. A zero depth or negative mud weight gives a number that looks real but isn't.
+- Rounding kill mud weight up exposed a floating-point issue: 11.0 could round up to 11.1. I fixed it by rounding to 6 decimals first.
+- Tabs need ARIA roles and arrow-key handling to work for keyboard and screen reader users.
+- Print styles (`@media print`) let one page work on screen and on paper.
+- Edge cases from real operations, like SIDPP = 0 and mud weight above the leak-off EMW, need their own handling.
 
 ---
 
-Standard oilfield formulas in field units. For quick checks; confirm against your rig's approved kill sheet.
+Standard oilfield formulas, field units. Confirm against your rig's approved kill sheet.
 
-Built by Emmanuel Morris · Petroleum & Gas Engineering · [GitHub](https://github.com/Emmyrollz)
+Emmanuel Morris · [GitHub](https://github.com/emmanuel-morris)

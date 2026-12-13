@@ -1,30 +1,22 @@
 /* =========================================================
    Well Control Calculator: styles
-   Colours: deep navy + white, with one amber accent
-   (like a rig warning light).
+   Modelled on a printed kill sheet: white page, dark text,
+   thin grey rules, and one red used only for key results
+   and warnings.
    ========================================================= */
 
-/* ---------- 1. Colour and size variables ----------
-   Defined once here so every colour can be changed in one place. */
+/* ---------- 1. Colour and font variables ----------
+   Defined once so they can be changed in one place. */
 :root {
-  --navy-900: #071529;   /* darkest navy: footer, result panels */
-  --navy-800: #0b1f3a;   /* main navy: hero, nav, headings */
-  --navy-600: #24406b;   /* softer navy: borders on dark */
-  --ink: #142238;        /* body text */
-  --muted: #5a6b82;      /* secondary text */
-  --line: #dbe2ec;       /* light borders */
-  --bg: #f4f6fa;         /* page background */
-  --white: #ffffff;
-  --amber: #f59e0b;      /* the one accent colour */
-  --amber-dark: #b45309; /* darker amber for focus rings on white */
-  --amber-soft: #fff7e6; /* pale amber background */
-  --red: #b42318;        /* error messages */
-  --red-soft: #fdecea;
+  --text: #1a1a1a;     /* near-black text */
+  --muted: #5c5c5c;    /* secondary text */
+  --rule: #cfcfcf;     /* thin light-grey borders */
+  --shade: #f5f5f5;    /* very light grey for table headers and unit boxes */
+  --red: #a61b1b;      /* the only accent: key results and warnings */
+  --radius: 3px;       /* maximum corner rounding */
 
-  --radius: 14px;
-  --shadow: 0 1px 2px rgba(7, 21, 41, 0.06), 0 8px 24px rgba(7, 21, 41, 0.06);
-  --font-text: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 /* ---------- 2. Basic reset ---------- */
@@ -34,469 +26,231 @@
   box-sizing: border-box; /* padding is included in an element's width */
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 76px; /* stops the sticky nav covering section titles */
-}
-
 body {
   margin: 0;
-  font-family: var(--font-text);
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--ink);
-  background: var(--bg);
+  background: #ffffff;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums; /* every digit the same width, so numbers line up */
 }
 
-h1, h2, h3 {
-  line-height: 1.2;
-  margin: 0;
-  color: var(--navy-800);
+h2 {
+  margin: 0 0 16px;
+  font-size: 1.15rem;
+  font-weight: 600;
 }
 
 a {
-  color: inherit;
+  color: var(--text);
 }
 
-/* Visible focus ring for keyboard users on every interactive element */
+/* Visible focus outline for keyboard users */
 :focus-visible {
-  outline: 3px solid var(--amber-dark);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
-.container {
-  width: 100%;
-  max-width: 1120px;
+/* Page width */
+.wrap {
+  max-width: 960px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 16px;
 }
 
-/* Hidden until a keyboard user presses Tab */
-.skip-link {
-  position: absolute;
-  left: 12px;
-  top: -60px;
-  z-index: 100;
-  padding: 10px 16px;
-  background: var(--amber);
-  color: var(--navy-900);
-  font-weight: 700;
-  border-radius: 8px;
-  text-decoration: none;
-}
-.skip-link:focus {
-  top: 12px;
+/* ---------- 3. Top bar ---------- */
+.topbar {
+  border-bottom: 1px solid var(--rule);
 }
 
-/* ---------- 3. Sticky navigation bar ---------- */
-.nav {
-  position: sticky; /* stays at the top while you scroll */
-  top: 0;
-  z-index: 50;
-  background: rgba(7, 21, 41, 0.96);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.nav-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 20px;
-  height: 60px;
+.topbar-inner {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
 
-.nav-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--white);
+.topbar-title {
   font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-/* Small glowing amber dot, like a warning light */
-.brand-light {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--amber);
-  box-shadow: 0 0 10px var(--amber);
-}
-
-.nav-links {
-  display: flex;
-  gap: 4px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.nav-links a {
-  display: block;
-  padding: 8px 12px;
-  color: #c9d4e5;
-  font-size: 0.92rem;
-  font-weight: 500;
-  text-decoration: none;
-  border-radius: 8px;
-  white-space: nowrap;
-}
-
-.nav-links a:hover {
-  color: var(--white);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.nav :focus-visible,
-.hero :focus-visible,
-.section-dark :focus-visible,
-.footer :focus-visible {
-  outline-color: var(--amber); /* brighter ring on dark backgrounds */
-}
-
-/* ---------- 4. Hero header ---------- */
-.hero {
-  background:
-    radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.16), transparent 40%),
-    linear-gradient(160deg, var(--navy-800), var(--navy-900));
-  color: var(--white);
-  padding: 96px 0 104px;
-}
-
-.hero-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-.eyebrow {
-  margin: 0 0 14px;
-  color: var(--amber);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.hero h1 {
-  color: var(--white);
-  font-size: clamp(2.3rem, 6vw, 3.8rem); /* grows with the screen, within limits */
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.hero-text {
-  max-width: 620px;
-  margin: 18px 0 32px;
-  color: #c9d4e5;
-  font-size: 1.12rem;
-}
-
-/* ---------- 5. Buttons ---------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px; /* comfortable tap size on phones */
-  padding: 10px 18px;
-  border: 1.5px solid transparent;
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
-}
-
-.btn:active {
-  transform: translateY(1px);
-}
-
-.btn-large {
-  padding: 14px 26px;
   font-size: 1.05rem;
 }
 
-.btn-primary {
-  background: var(--navy-800);
-  color: var(--white);
-}
-.btn-primary:hover {
-  background: var(--navy-600);
-}
-
-.btn-accent {
-  background: var(--amber);
-  color: var(--navy-900); /* dark text on amber for good contrast */
-}
-.btn-accent:hover {
-  background: #fbb534;
-}
-
-.btn-ghost {
-  background: var(--white);
-  color: var(--navy-800);
-  border-color: var(--line);
-}
-.btn-ghost:hover {
-  border-color: var(--navy-800);
-}
-
-/* ---------- 6. Sections ---------- */
-.section {
-  padding: 72px 0;
-}
-
-.section-title {
-  font-size: clamp(1.6rem, 3.5vw, 2.1rem);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.section-lead {
-  margin: 8px 0 36px;
+.topbar-name {
   color: var(--muted);
 }
 
-.section-dark {
-  background: var(--navy-800);
-}
-.section-dark .section-title {
-  color: var(--white);
-}
-.section-dark .section-lead {
-  color: #a9b8cf;
+.intro {
+  margin: 20px 0;
+  color: var(--muted);
 }
 
-/* ---------- 7. Calculator cards ---------- */
-.card {
-  background: var(--white);
-  border: 1px solid var(--line);
+/* ---------- 4. Tabs ----------
+   flex-wrap lets the five tabs drop onto a second row on narrow
+   phones instead of making the page scroll sideways. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tab {
+  flex: 0 1 auto;
+  padding: 7px 14px;
+  border: 1px solid var(--rule);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 28px;
-  margin-bottom: 28px;
+  background: #ffffff;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
 }
 
-.card-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 22px;
+.tab:hover {
+  color: var(--text);
+  border-color: var(--text);
 }
 
-.card-num {
-  font-family: var(--font-mono);
+/* The open tab: dark border and text, bold */
+.tab[aria-selected="true"] {
+  border-color: var(--text);
+  color: var(--text);
   font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--amber-dark);
-  background: var(--amber-soft);
-  padding: 4px 10px;
-  border-radius: 8px;
+  box-shadow: inset 0 -2px 0 var(--text); /* thick underline inside the box */
 }
 
-.card-head h3 {
-  font-size: 1.35rem;
-  font-weight: 700;
+.panel {
+  padding-bottom: 8px;
 }
 
-/* The featured card (02) gets an amber frame and badge */
-.card-featured {
-  border: 2px solid var(--amber);
-  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.12), var(--shadow);
+.panel:focus-visible {
+  outline-offset: 6px;
 }
 
-.badge {
-  margin-left: auto;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--amber);
-  color: var(--navy-900);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-/* Two columns inside a card: theory on the left, inputs on the right.
-   On phones they stack (see the media query at the bottom). */
-.card-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* two equal columns */
-  gap: 32px;
-}
-
-.card-theory > p {
-  margin: 0 0 16px;
+.panel-note {
+  margin: -8px 0 16px;
   color: var(--muted);
 }
 
-/* Formula box */
-.formula {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 16px 18px;
-  margin-bottom: 18px;
-  background: var(--navy-800);
-  border-left: 4px solid var(--amber);
-  border-radius: 10px;
-}
-
-.formula code {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  color: var(--white);
-  overflow-wrap: anywhere;
-}
-
-/* Variable definitions list */
-.vars {
-  margin: 0;
+/* ---------- 5. Calculator layout ----------
+   Inputs on the left, results on the right. Stacks on phones
+   (see the media query at the bottom). */
+.calc {
   display: grid;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
 }
 
-.vars div {
-  display: grid;
-  grid-template-columns: 84px 1fr;
-  gap: 10px;
-  font-size: 0.92rem;
-}
-
-.vars dt {
-  font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--navy-800);
-}
-
-.vars dd {
-  margin: 0;
-  color: var(--muted);
-}
-
-/* ---------- 8. Form fields ---------- */
+/* ---------- 6. Inputs ---------- */
 .field {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .field label {
   display: block;
-  margin-bottom: 6px;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--navy-800);
+  margin-bottom: 4px;
+  font-size: 0.93rem;
 }
 
 .optional {
-  margin-left: 4px;
-  font-weight: 500;
-  font-size: 0.8rem;
   color: var(--muted);
+  font-size: 0.85rem;
 }
 
-/* Input with its unit shown inside the box on the right */
+/* Input box with its unit shown on the right */
 .input-unit {
   display: flex;
-  align-items: stretch;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  background: var(--white);
-  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
 }
 
 .input-unit:focus-within {
-  border-color: var(--navy-800);
-  outline: 3px solid var(--amber-dark);
+  border-color: var(--text);
+  outline: 2px solid var(--text);
   outline-offset: 1px;
 }
 
 .input-unit input {
   flex: 1;
   min-width: 0;
+  padding: 8px 10px;
   border: 0;
-  padding: 11px 14px;
-  font-family: inherit;
-  font-size: 1rem;
-  color: var(--ink);
   background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
 }
 
 .input-unit input:focus {
-  outline: none; /* the whole box shows the focus ring instead */
+  outline: none; /* the whole box shows the focus outline instead */
 }
 
 .unit {
   display: flex;
   align-items: center;
-  padding: 0 14px;
-  background: var(--bg);
-  border-left: 1px solid var(--line);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  min-width: 46px;
+  justify-content: center;
+  padding: 0 10px;
+  border-left: 1px solid var(--rule);
+  background: var(--shade);
   color: var(--muted);
+  font-size: 0.85rem;
 }
 
-/* Red border on fields that failed validation */
+/* Red border on a box that failed validation */
 .input-unit:has(input[aria-invalid="true"]) {
   border-color: var(--red);
 }
 
+/* ---------- 7. Buttons ---------- */
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 6px;
+  gap: 8px;
+  margin-top: 16px;
 }
 
-/* Converter: three ppg/SG, psi/bar, ft/m rows */
-.pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: end;
-  gap: 10px;
-  min-width: 0; /* fieldsets refuse to shrink by default; this lets them fit the card */
-  margin: 0 0 8px;
-  padding: 0;
-  border: 0;
+.btn {
+  padding: 8px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
 }
 
-.pair legend {
-  padding: 0;
-  margin-bottom: 8px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--amber-dark);
+.btn:hover {
+  border-color: var(--text);
 }
 
-.swap {
-  padding-bottom: 26px;
-  color: var(--muted);
-  font-size: 1.2rem;
+.btn-primary {
+  border-color: var(--text);
+  background: var(--text);
+  color: #ffffff;
 }
 
-/* ---------- 9. Error message ---------- */
+.btn-primary:hover {
+  background: #000000;
+}
+
+/* ---------- 8. Errors and warnings ---------- */
 .error:empty {
-  display: none; /* nothing shows until there is a message */
+  display: none; /* hidden until there is a message */
 }
 
-.error {
+.error,
+.warning {
   margin-top: 14px;
-  padding: 12px 14px;
-  background: var(--red-soft);
-  border: 1px solid #f5c2bd;
-  border-radius: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--red);
+  border-radius: var(--radius);
   color: var(--red);
-  font-size: 0.92rem;
-  font-weight: 500;
 }
 
 .error ul {
@@ -504,218 +258,241 @@ a {
   padding-left: 18px;
 }
 
-/* ---------- 10. Result panel ---------- */
-.result {
-  margin-top: 20px;
-  padding: 20px;
-  border-radius: 12px;
-  background: var(--navy-900);
-  border-top: 4px solid var(--amber);
-  color: var(--white);
-}
-
-.result-empty {
+/* ---------- 9. Results table ---------- */
+.results .empty {
   margin: 0;
-  color: #a9b8cf;
-  font-size: 0.95rem;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--muted);
 }
 
-.result-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 16px;
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-.stat-label {
-  display: block;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: #a9b8cf;
+.result-table th,
+.result-table td {
+  padding: 7px 10px;
+  border: 1px solid var(--rule);
+  text-align: left;
 }
 
-.stat-value {
-  display: block;
-  font-size: 1.85rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--white);
-  line-height: 1.25;
-}
-
-.stat-value small {
-  font-size: 0.95rem;
+.result-table thead th {
+  background: var(--shade);
   font-weight: 600;
-  color: var(--amber);
+  font-size: 0.85rem;
 }
 
-/* The most important number (kill mud weight) is shown in amber */
-.stat-key .stat-value {
-  color: var(--amber);
+/* Numbers line up on the right */
+.result-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Key results (kill mud weight to mix, MAASP) in red */
+.result-table tr.key td {
+  color: var(--red);
+  font-weight: 700;
 }
 
 .result-note {
-  margin: 16px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  color: #dbe4f0;
-  font-size: 0.95rem;
+  margin: 10px 0 0;
 }
 
-/* ---------- 11. "How well control works" tiles ---------- */
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-}
-
-.tile {
-  padding: 22px;
+/* ---------- 10. Formulas & notes (collapsible) ---------- */
+.notes {
+  margin-top: 24px;
+  border: 1px solid var(--rule);
   border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-top: 3px solid var(--amber);
 }
 
-.tile h3 {
-  margin-bottom: 10px;
-  font-size: 1.02rem;
-  color: var(--white);
+.notes summary {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-weight: 600;
 }
 
-.tile p {
+.notes[open] summary {
+  border-bottom: 1px solid var(--rule);
+}
+
+.notes > :not(summary) {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
+.notes > p {
+  color: var(--muted);
+}
+
+/* Formulas never wrap; the box scrolls sideways on narrow screens instead */
+.formula {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--shade);
+  overflow-x: auto;
+}
+
+.formula code {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.vars {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.vars div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 10px;
+  padding: 3px 0;
+}
+
+.vars dt {
+  font-family: var(--mono);
+  font-size: 0.88rem;
+}
+
+.vars dd {
   margin: 0;
-  font-size: 0.92rem;
-  color: #c3cfe0;
+  color: var(--muted);
+}
+
+/* ---------- 11. Unit converter ---------- */
+.converter {
+  max-width: 560px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0; /* fieldsets refuse to shrink by default; this lets them fit */
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.pair legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+  font-size: 0.93rem;
 }
 
 /* ---------- 12. Footer ---------- */
 .footer {
-  background: var(--navy-900);
-  color: #a9b8cf;
-  padding: 36px 0;
-  font-size: 0.92rem;
-}
-
-.footer-inner p {
-  margin: 0 0 6px;
-}
-
-.footer-credit {
-  color: var(--white);
-  font-weight: 600;
-}
-
-.footer-links a {
-  color: var(--amber);
-  font-weight: 600;
-}
-
-.footer-note {
+  margin-top: 40px;
+  padding: 16px 0 24px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
   font-size: 0.82rem;
-  color: #7f91ab;
 }
 
-/* ---------- 13. Responsive layout ----------
-   Media queries change the layout on smaller screens. */
-
-/* Tablets: tiles go to two columns */
-@media (max-width: 960px) {
-  .tiles {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.footer p {
+  margin: 0 0 4px;
 }
 
-/* Phones and small tablets */
-@media (max-width: 760px) {
-  /* Nav: brand on top, links scroll sideways underneath */
-  .nav-inner {
-    height: auto;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    padding: 10px 16px 6px;
-  }
-  .nav-links {
-    width: 100%;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-  .nav-links a {
-    padding: 6px 10px;
-  }
-  html {
-    scroll-padding-top: 104px;
-  }
+.footer a {
+  color: var(--muted);
+}
 
-  .hero {
-    padding: 64px 0 72px;
-  }
+/* The printed kill sheet stays hidden on screen */
+.print-sheet {
+  display: none;
+}
 
-  .section {
-    padding: 52px 0;
-  }
-
-  .container,
-  .hero-inner {
-    padding: 0 16px;
-  }
-
-  .card {
-    padding: 20px;
-  }
-
-  /* Theory and inputs stack on top of each other */
-  .card-body {
-    grid-template-columns: minmax(0, 1fr); /* minmax stops long formulas pushing past the card */
+/* ---------- 13. Phones ---------- */
+@media (max-width: 680px) {
+  .calc {
+    grid-template-columns: minmax(0, 1fr); /* results drop below the inputs */
     gap: 20px;
   }
 
-  .card-head {
-    flex-wrap: wrap;
-    gap: 10px 12px;
-  }
-  .card-head h3 {
-    font-size: 1.2rem;
-  }
-  .badge {
-    margin-left: 0; /* badge drops onto its own line under the title */
-  }
-
-  .stat-value {
-    font-size: 1.6rem;
+  .vars div {
+    grid-template-columns: 76px minmax(0, 1fr);
   }
 }
 
-/* Small phones */
-@media (max-width: 520px) {
-  .tiles {
-    grid-template-columns: 1fr;
-  }
-
-  /* Converter pairs stack, and the arrow between them is hidden */
+@media (max-width: 420px) {
   .pair {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr); /* converter boxes stack */
     gap: 0;
   }
-  .swap {
-    display: none;
-  }
-
-  .actions .btn {
-    flex: 1 1 auto;
-  }
-
-  .vars div {
-    grid-template-columns: 64px 1fr;
-  }
 }
 
-/* Respect people who turn off animations in their settings */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* ---------- 14. Printing ----------
+   Only the kill sheet is printed: tabs, buttons, footer and the
+   on-screen calculators are hidden. */
+@media print {
+  @page {
+    margin: 15mm;
   }
+
+  body {
+    font-size: 11pt;
+    color: #000000;
+  }
+
+  .topbar,
+  .intro,
+  .tabs,
+  .panel,
+  .footer,
   .btn {
-    transition: none;
+    display: none !important;
+  }
+
+  .wrap {
+    max-width: none;
+    padding: 0;
+  }
+
+  .print-sheet {
+    display: block;
+  }
+
+  .print-sheet h1 {
+    margin: 0 0 2px;
+    font-size: 16pt;
+  }
+
+  .print-sheet h3 {
+    margin: 14px 0 6px;
+    font-size: 11pt;
+  }
+
+  .print-sheet .meta {
+    margin: 0 0 6px;
+    color: #333333;
+  }
+
+  .print-sheet .formula {
+    background: none;
+    overflow: visible;
+  }
+
+  .print-sheet .result-table th,
+  .print-sheet .result-table td {
+    padding: 4px 8px;
+    border-color: #999999;
+  }
+
+  .print-sheet .footer-line {
+    margin-top: 18px;
+    padding-top: 6px;
+    border-top: 1px solid #999999;
+    font-size: 9pt;
   }
 }

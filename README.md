@@ -4,6 +4,8 @@ A small website for quick well control checks in oilfield (field) units. It work
 
 **Live site:** https://emmyrollz.github.io/well-control-calculator
 
+![Kick Analysis and Kill Sheet card with the worked example loaded](https://github.com/user-attachments/assets/a8d526b0-563c-4205-9228-6b34722dfb8c)
+
 ## Features
 
 - **01 Hydrostatic Pressure:** pressure at the bottom of a mud column, and the mud's pressure gradient.

@@ -458,9 +458,10 @@ a {
 /* Converter: three ppg/SG, psi/bar, ft/m rows */
 .pair {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: end;
   gap: 10px;
+  min-width: 0; /* fieldsets refuse to shrink by default; this lets them fit the card */
   margin: 0 0 8px;
   padding: 0;
   border: 0;

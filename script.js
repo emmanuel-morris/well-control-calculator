@@ -1,13 +1,15 @@
 /* =========================================================
    Well Control Calculator: script
    ---------------------------------------------------------
-   The file has three parts:
+   The file has five parts:
    PART 1: Calculation functions (pure maths: numbers in, result out).
            They never touch the page, so they are easy to test.
    PART 2: Helpers that check inputs, format numbers and show
            results or errors on the page.
-   PART 3: The code that connects each calculator card to its
+   PART 3: The code that connects each calculator to its
            functions (reading inputs, button clicks).
+   PART 4: The tabs (mouse and keyboard).
+   PART 5: The printable kill sheet.
    ========================================================= */
 
 
@@ -75,6 +77,12 @@ function barToPsi(bar) { return bar * PSI_PER_BAR; }
 function ftToM(ft) { return ft * M_PER_FT; }
 function mToFt(m)  { return m / M_PER_FT; }
 
+// Maximum allowable annular surface pressure (psi):
+// MAASP = (LOT EMW − MW) × 0.052 × Shoe TVD
+function maasp(leakOffEmw, mudWeight, shoeTvd) {
+  return (leakOffEmw - mudWeight) * PSI_PER_FT_PER_PPG * shoeTvd;
+}
+
 
 /* =========================================================
    PART 2: HELPERS
@@ -116,27 +124,47 @@ function format(value, minDecimals, maxDecimals) {
   });
 }
 
-// Builds the HTML for one big number in a result panel.
-//   isKey : true to highlight it in amber (used for kill mud weight)
-function stat(label, value, unit, isKey) {
+// Builds one row of a results table: Quantity | Value | Unit.
+//   isKey : true to show the row in red (kill mud weight to mix, MAASP)
+function row(quantity, value, unit, isKey) {
   return (
-    '<div class="stat' + (isKey ? " stat-key" : "") + '">' +
-      '<span class="stat-label">' + label + "</span>" +
-      '<span class="stat-value">' + value + " <small>" + unit + "</small></span>" +
-    "</div>"
+    "<tr" + (isKey ? ' class="key"' : "") + ">" +
+      "<td>" + quantity + "</td>" +
+      '<td class="num">' + value + "</td>" +
+      "<td>" + unit + "</td>" +
+    "</tr>"
   );
 }
 
-// Puts finished results into a result panel.
-function showResult(panel, statsHtml, note) {
-  panel.innerHTML =
-    '<div class="result-grid">' + statsHtml + "</div>" +
-    '<p class="result-note">' + note + "</p>";
+// Builds a full results table from rows made with row().
+function table(rowsHtml) {
+  return (
+    '<table class="result-table">' +
+      "<thead><tr>" +
+        '<th scope="col">Quantity</th>' +
+        '<th scope="col" class="num">Value</th>' +
+        '<th scope="col">Unit</th>' +
+      "</tr></thead>" +
+      "<tbody>" + rowsHtml + "</tbody>" +
+    "</table>"
+  );
 }
 
-// Shows the "waiting" message in a result panel.
+// Shows a results table plus a short note (and an optional red warning).
+function showResult(panel, rowsHtml, note, warning) {
+  let html = table(rowsHtml);
+  if (note) {
+    html += '<p class="result-note">' + note + "</p>";
+  }
+  if (warning) {
+    html += '<p class="warning">' + warning + "</p>";
+  }
+  panel.innerHTML = html;
+}
+
+// Shows the "no results" message in a result panel.
 function resetResult(panel, message) {
-  panel.innerHTML = '<p class="result-empty">' + message + "</p>";
+  panel.innerHTML = '<p class="empty">' + message + "</p>";
 }
 
 // Validates a list of fields. Shows friendly red messages under the form
@@ -177,12 +205,15 @@ function byId(id) {
   return document.getElementById(id);
 }
 
+const NO_RESULTS = "No results yet.";
+const FIX_INPUTS = "Fix the inputs above to see results.";
+
 
 /* =========================================================
    PART 3: CONNECTING EACH CALCULATOR TO THE PAGE
    ========================================================= */
 
-/* ---------- 01 Hydrostatic pressure ---------- */
+/* ---------- Hydrostatic pressure ---------- */
 const hydroForm = byId("hydro-form");
 const hydroMw = byId("hydro-mw");
 const hydroTvd = byId("hydro-tvd");
@@ -196,7 +227,7 @@ function calculateHydrostatic() {
   ], hydroError);
 
   if (!ok) {
-    resetResult(hydroResult, "Fix the highlighted values to see a result.");
+    resetResult(hydroResult, FIX_INPUTS);
     return;
   }
 
@@ -207,11 +238,9 @@ function calculateHydrostatic() {
 
   showResult(
     hydroResult,
-    stat("Hydrostatic pressure", format(pressure, 0), "psi") +
-    stat("Pressure gradient", format(gradient, 2, 4), "psi/ft"),
-    "A " + format(tvd, 0) + " ft column of " + format(mw, 1, 2) +
-    " ppg mud pushes on the bottom of the hole with " + format(pressure, 0) +
-    " psi. Every foot of depth adds " + format(gradient, 2, 4) + " psi."
+    row("Hydrostatic pressure", format(pressure, 0), "psi") +
+    row("Pressure gradient", format(gradient, 2, 4), "psi/ft"),
+    "Hydrostatic pressure: " + format(pressure, 0) + " psi at " + format(tvd, 0) + " ft TVD."
   );
 }
 
@@ -228,11 +257,11 @@ byId("hydro-example").addEventListener("click", function () {
 
 hydroForm.addEventListener("reset", function () {
   clearErrors(hydroForm, hydroError);
-  resetResult(hydroResult, "Enter values and press Calculate.");
+  resetResult(hydroResult, NO_RESULTS);
 });
 
 
-/* ---------- 02 Kick analysis and kill sheet ---------- */
+/* ---------- Kick analysis and kill sheet ---------- */
 const kickForm = byId("kick-form");
 const kickTvd = byId("kick-tvd");
 const kickOmw = byId("kick-omw");
@@ -241,6 +270,13 @@ const kickScrp = byId("kick-scrp");
 const kickError = byId("kick-error");
 const kickResult = byId("kick-result");
 
+const SIDPP_ZERO_MESSAGE =
+  "SIDPP is zero: current mud balances the formation; no weight-up required. " +
+  "If SICP > 0, the influx was likely swabbed in; circulate it out at the current mud weight.";
+
+// Works out the kick results and shows them.
+// Returns an object with every input and result (used by the printed
+// kill sheet), or null if the inputs are not valid.
 function calculateKick() {
   const ok = validate([
     { input: kickTvd, name: "TVD", allowZero: false },
@@ -250,45 +286,54 @@ function calculateKick() {
   ], kickError);
 
   if (!ok) {
-    resetResult(kickResult, "Fix the highlighted values to see a result.");
-    return;
+    resetResult(kickResult, FIX_INPUTS);
+    return null;
   }
 
-  const tvd = Number(kickTvd.value);
-  const omw = Number(kickOmw.value);
-  const sidpp = Number(kickSidpp.value);
-  const hasScrp = kickScrp.value.trim() !== "";
+  // Collect everything in one object so the print sheet can reuse it.
+  const kick = {
+    tvd: Number(kickTvd.value),
+    omw: Number(kickOmw.value),
+    sidpp: Number(kickSidpp.value),
+    hasScrp: kickScrp.value.trim() !== "",
+    scrp: Number(kickScrp.value)
+  };
 
-  const pf = formationPressure(sidpp, omw, tvd);
-  const kmwExact = killMudWeight(omw, sidpp, tvd);
-  const kmwRounded = roundUpToTenth(kmwExact);
+  kick.pf = formationPressure(kick.sidpp, kick.omw, kick.tvd);
+  kick.rows = row("Formation pressure (Pf)", format(kick.pf, 0), "psi");
 
-  let stats =
-    stat("Formation pressure (Pf)", format(pf, 0), "psi") +
-    stat("Kill mud weight, exact", format(kmwExact, 1, 2), "ppg") +
-    stat("Kill mud weight, to mix", format(kmwRounded, 1), "ppg", true);
+  // Special case: SIDPP = 0 means the mud already balances the formation,
+  // so there is no kill mud weight to mix.
+  if (kick.sidpp === 0) {
+    kick.note = "";
+    kick.warning = SIDPP_ZERO_MESSAGE;
+    showResult(kickResult, kick.rows, kick.note, kick.warning);
+    return kick;
+  }
 
-  let note =
-    "The formation is pushing with " + format(pf, 0) + " psi. Weighting the mud up to " +
-    format(kmwRounded, 1) + " ppg lets the mud column alone hold it back.";
+  kick.kmwExact = killMudWeight(kick.omw, kick.sidpp, kick.tvd);
+  kick.kmwMix = roundUpToTenth(kick.kmwExact);
 
-  if (hasScrp) {
-    const scrp = Number(kickScrp.value);
-    const icp = initialCirculatingPressure(scrp, sidpp);
-    const fcp = finalCirculatingPressure(scrp, kmwRounded, omw);
+  kick.rows +=
+    row("Kill mud weight (calculated)", format(kick.kmwExact, 2), "ppg") +
+    row("Kill mud weight (mix)", format(kick.kmwMix, 1), "ppg", true);
 
-    stats +=
-      stat("Initial circulating (ICP)", format(icp, 0), "psi") +
-      stat("Final circulating (FCP)", format(fcp, 0), "psi");
+  kick.note = "Kill mud weight: " + format(kick.kmwMix, 1) + " ppg (mix weight, rounded up).";
 
-    note +=
-      " Start the kill at " + format(icp, 0) + " psi, and let the pump pressure fall to " +
-      format(fcp, 0) + " psi as kill mud reaches the bit.";
+  if (kick.hasScrp) {
+    kick.icp = initialCirculatingPressure(kick.scrp, kick.sidpp);
+    kick.fcp = finalCirculatingPressure(kick.scrp, kick.kmwMix, kick.omw);
+    kick.rows +=
+      row("Initial circulating pressure (ICP)", format(kick.icp, 0), "psi") +
+      row("Final circulating pressure (FCP)", format(kick.fcp, 0), "psi");
+    kick.note += " ICP " + format(kick.icp, 0) + " psi, FCP " + format(kick.fcp, 0) + " psi.";
   } else {
-    note += " Add SCRP to get the initial and final circulating pressures.";
+    kick.note += " Enter SCRP to calculate ICP and FCP.";
   }
 
-  showResult(kickResult, stats, note);
+  kick.warning = "";
+  showResult(kickResult, kick.rows, kick.note, kick.warning);
+  return kick;
 }
 
 kickForm.addEventListener("submit", function (event) {
@@ -306,11 +351,11 @@ byId("kick-example").addEventListener("click", function () {
 
 kickForm.addEventListener("reset", function () {
   clearErrors(kickForm, kickError);
-  resetResult(kickResult, "Enter the shut-in readings and press Calculate.");
+  resetResult(kickResult, NO_RESULTS);
 });
 
 
-/* ---------- 03 Equivalent mud weight ---------- */
+/* ---------- Equivalent mud weight ---------- */
 const emwForm = byId("emw-form");
 const emwP = byId("emw-p");
 const emwTvd = byId("emw-tvd");
@@ -324,7 +369,7 @@ function calculateEmw() {
   ], emwError);
 
   if (!ok) {
-    resetResult(emwResult, "Fix the highlighted values to see a result.");
+    resetResult(emwResult, FIX_INPUTS);
     return;
   }
 
@@ -334,9 +379,8 @@ function calculateEmw() {
 
   showResult(
     emwResult,
-    stat("Equivalent mud weight", format(emw, 1, 2), "ppg", true),
-    format(pressure, 0) + " psi at " + format(tvd, 0) + " ft is the same pressure that a column of " +
-    format(emw, 1, 2) + " ppg mud would create at that depth."
+    row("Equivalent mud weight (EMW)", format(emw, 1, 2), "ppg"),
+    "EMW: " + format(emw, 1, 2) + " ppg at " + format(tvd, 0) + " ft TVD."
   );
 }
 
@@ -353,11 +397,78 @@ byId("emw-example").addEventListener("click", function () {
 
 emwForm.addEventListener("reset", function () {
   clearErrors(emwForm, emwError);
-  resetResult(emwResult, "Enter values and press Calculate.");
+  resetResult(emwResult, NO_RESULTS);
 });
 
 
-/* ---------- 04 Unit converter (updates live as you type) ---------- */
+/* ---------- MAASP ---------- */
+const maaspForm = byId("maasp-form");
+const maaspLot = byId("maasp-lot");
+const maaspMw = byId("maasp-mw");
+const maaspShoe = byId("maasp-shoe");
+const maaspError = byId("maasp-error");
+const maaspResult = byId("maasp-result");
+
+function calculateMaasp() {
+  const ok = validate([
+    { input: maaspLot, name: "LOT EMW", allowZero: false },
+    { input: maaspMw, name: "mud weight (MW)", allowZero: false },
+    { input: maaspShoe, name: "shoe TVD", allowZero: false }
+  ], maaspError);
+
+  if (!ok) {
+    resetResult(maaspResult, FIX_INPUTS);
+    return;
+  }
+
+  const lot = Number(maaspLot.value);
+  const mw = Number(maaspMw.value);
+  const shoe = Number(maaspShoe.value);
+  const margin = lot - mw; // how far the mud is below the leak-off EMW (ppg)
+
+  // If the mud is already at or above the leak-off EMW, there is no
+  // allowable surface pressure: the shoe is at its fracture limit.
+  if (mw >= lot) {
+    showResult(
+      maaspResult,
+      row("Margin to leak-off (LOT EMW − MW)", format(margin, 1, 2), "ppg"),
+      "",
+      "Warning: mud weight (" + format(mw, 1, 2) + " ppg) is at or above the leak-off EMW (" +
+      format(lot, 1, 2) + " ppg). The mud is at or above the fracture limit at the shoe."
+    );
+    return;
+  }
+
+  const result = maasp(lot, mw, shoe);
+
+  showResult(
+    maaspResult,
+    row("MAASP", format(result, 0), "psi", true) +
+    row("Margin to leak-off (LOT EMW − MW)", format(margin, 1, 2), "ppg"),
+    "MAASP: " + format(result, 0) + " psi with " + format(mw, 1, 2) + " ppg mud, shoe at " +
+    format(shoe, 0) + " ft TVD."
+  );
+}
+
+maaspForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  calculateMaasp();
+});
+
+byId("maasp-example").addEventListener("click", function () {
+  maaspLot.value = 14.0;
+  maaspMw.value = 10.0;
+  maaspShoe.value = 5000;
+  calculateMaasp();
+});
+
+maaspForm.addEventListener("reset", function () {
+  clearErrors(maaspForm, maaspError);
+  resetResult(maaspResult, NO_RESULTS);
+});
+
+
+/* ---------- Unit converter (updates live as you type) ---------- */
 const convForm = byId("conv-form");
 const convError = byId("conv-error");
 
@@ -415,4 +526,97 @@ convForm.addEventListener("reset", function () {
 // Pressing Enter in a converter box should not reload the page.
 convForm.addEventListener("submit", function (event) {
   event.preventDefault();
+});
+
+
+/* =========================================================
+   PART 4: TABS
+   One calculator is visible at a time. Click a tab, or use the
+   Left/Right arrow keys (Home/End jump to the first/last tab).
+   ========================================================= */
+
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+
+// Shows one tab's panel and hides the others.
+//   moveFocus : true when the keyboard was used, so focus follows the tab
+function openTab(tab, moveFocus) {
+  tabs.forEach(function (other) {
+    const isOpen = other === tab;
+    other.setAttribute("aria-selected", isOpen ? "true" : "false");
+    other.tabIndex = isOpen ? 0 : -1; // only the open tab is reachable with Tab
+    byId(other.getAttribute("aria-controls")).hidden = !isOpen;
+  });
+  if (moveFocus) {
+    tab.focus();
+  }
+}
+
+tabs.forEach(function (tab, index) {
+  tab.addEventListener("click", function () {
+    openTab(tab, false);
+  });
+
+  tab.addEventListener("keydown", function (event) {
+    let next = null;
+    if (event.key === "ArrowRight") {
+      next = tabs[(index + 1) % tabs.length];               // wrap to the first tab
+    } else if (event.key === "ArrowLeft") {
+      next = tabs[(index - 1 + tabs.length) % tabs.length]; // wrap to the last tab
+    } else if (event.key === "Home") {
+      next = tabs[0];
+    } else if (event.key === "End") {
+      next = tabs[tabs.length - 1];
+    }
+    if (next) {
+      event.preventDefault(); // stop the page from scrolling
+      openTab(next, true);
+    }
+  });
+});
+
+
+/* =========================================================
+   PART 5: PRINTABLE KILL SHEET
+   Builds a one-page sheet from the kick results, then opens the
+   browser's print dialog. The print styles in style.css hide
+   everything else on the page.
+   ========================================================= */
+
+const printSheet = byId("print-sheet");
+
+function buildPrintSheet(kick) {
+  const printedAt = new Date().toLocaleString("en-GB", {
+    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+  });
+
+  const inputRows =
+    row("True vertical depth (TVD)", format(kick.tvd, 0), "ft") +
+    row("Original mud weight (OMW)", format(kick.omw, 1, 2), "ppg") +
+    row("Shut-in drill pipe pressure (SIDPP)", format(kick.sidpp, 0), "psi") +
+    row("Slow circulating rate pressure (SCRP)", kick.hasScrp ? format(kick.scrp, 0) : "not entered", kick.hasScrp ? "psi" : "");
+
+  printSheet.innerHTML =
+    "<h1>Kill Sheet</h1>" +
+    '<p class="meta">Date and time: ' + printedAt + "</p>" +
+    "<h3>Inputs</h3>" + table(inputRows) +
+    "<h3>Formulas</h3>" +
+    '<div class="formula">' +
+      "<code>Pf = SIDPP + 0.052 × OMW × TVD</code>" +
+      "<code>KMW = OMW + SIDPP ÷ (0.052 × TVD), rounded up to the next 0.1 ppg</code>" +
+      "<code>ICP = SCRP + SIDPP</code>" +
+      "<code>FCP = SCRP × KMW ÷ OMW</code>" +
+    "</div>" +
+    "<h3>Results</h3>" + table(kick.rows) +
+    (kick.note ? '<p class="result-note">' + kick.note + "</p>" : "") +
+    (kick.warning ? '<p class="warning">' + kick.warning + "</p>" : "") +
+    '<p class="footer-line">Prepared with Well Control Calculator by Emmanuel Morris</p>';
+}
+
+byId("kick-print").addEventListener("click", function () {
+  const kick = calculateKick(); // uses the current inputs
+  if (kick === null) {
+    return; // inputs are not valid; the red error message explains why
+  }
+  buildPrintSheet(kick);
+  window.print();
 });

@@ -4,377 +4,354 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Well Control Calculator | Emmanuel Morris</title>
-  <meta name="description" content="Quick well control checks in oilfield units: hydrostatic pressure, kick analysis and kill sheet, equivalent mud weight and unit conversions.">
+  <meta name="description" content="Well control calculations in field units: hydrostatic pressure, kick analysis and kill sheet, equivalent mud weight, MAASP and unit conversions.">
 
-  <!-- Fonts: Inter for text, JetBrains Mono for formulas -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- Browser tab icon -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Preview card shown when the link is shared (LinkedIn, WhatsApp, X, etc.) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Well Control Calculator | Emmanuel Morris">
+  <meta property="og:description" content="Kick analysis, kill sheet, MAASP, equivalent mud weight and unit conversions in field units.">
+  <meta property="og:image" content="https://emmanuel-morris.github.io/well-control-calculator/preview.png">
+  <meta property="og:url" content="https://emmanuel-morris.github.io/well-control-calculator/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Well Control Calculator | Emmanuel Morris">
+  <meta name="twitter:description" content="Kick analysis, kill sheet, MAASP, equivalent mud weight and unit conversions in field units.">
+  <meta name="twitter:image" content="https://emmanuel-morris.github.io/well-control-calculator/preview.png">
 
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Lets keyboard users jump straight past the navigation -->
-  <a class="skip-link" href="#main">Skip to the calculators</a>
-
-  <!-- ===================== STICKY NAVIGATION ===================== -->
-  <nav class="nav" aria-label="Main">
-    <div class="nav-inner">
-      <a class="nav-brand" href="#top">
-        <span class="brand-light" aria-hidden="true"></span>
-        Well Control Calculator
-      </a>
-      <ul class="nav-links">
-        <li><a href="#hydrostatic">Hydrostatic</a></li>
-        <li><a href="#kick">Kick &amp; Kill</a></li>
-        <li><a href="#emw">EMW</a></li>
-        <li><a href="#converter">Converter</a></li>
-        <li><a href="#basics">Basics</a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <!-- ===================== HERO HEADER ===================== -->
-  <header class="hero" id="top">
-    <div class="hero-inner">
-      <p class="eyebrow">Petroleum &amp; Gas Engineering · Field units</p>
-      <h1>Well Control Calculator</h1>
-      <p class="hero-text">
-        Fast, transparent well control checks: hydrostatic pressure, kick analysis
-        and kill sheet, equivalent mud weight and oilfield unit conversions, with every formula shown.
-      </p>
-      <a class="btn btn-accent btn-large" href="#kick">Start a kick analysis</a>
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <span class="topbar-title">Well Control Calculator</span>
+      <span class="topbar-name">Emmanuel Morris</span>
     </div>
   </header>
 
-  <main id="main">
+  <main class="wrap">
 
-    <!-- ===================== CALCULATORS ===================== -->
-    <section class="section" aria-labelledby="calc-heading">
-      <div class="container">
-        <h2 class="section-title" id="calc-heading">Calculators</h2>
-        <p class="section-lead">Each card shows its formula, defines every variable and gives an answer you can check by hand.</p>
+    <!-- EMMANUEL: replace this with 2–3 sentences in your own words -->
+    <p class="intro">Standard well control calculations in field units.</p>
 
-        <!-- ---------- 01 HYDROSTATIC PRESSURE ---------- -->
-        <article class="card" id="hydrostatic" aria-labelledby="hydro-title">
-          <div class="card-head">
-            <span class="card-num">01</span>
-            <h3 id="hydro-title">Hydrostatic Pressure</h3>
-          </div>
+    <!-- ===================== TABS =====================
+         role="tablist", role="tab" and role="tabpanel" tell screen readers
+         this is a set of tabs. script.js handles clicks and arrow keys. -->
+    <div class="tabs" role="tablist" aria-label="Calculators">
+      <button class="tab" type="button" role="tab" id="tab-hydro" aria-controls="panel-hydro" aria-selected="false" tabindex="-1">Hydrostatic</button>
+      <button class="tab" type="button" role="tab" id="tab-kick" aria-controls="panel-kick" aria-selected="true" tabindex="0">Kick &amp; Kill Sheet</button>
+      <button class="tab" type="button" role="tab" id="tab-emw" aria-controls="panel-emw" aria-selected="false" tabindex="-1">EMW</button>
+      <button class="tab" type="button" role="tab" id="tab-maasp" aria-controls="panel-maasp" aria-selected="false" tabindex="-1">MAASP</button>
+      <button class="tab" type="button" role="tab" id="tab-units" aria-controls="panel-units" aria-selected="false" tabindex="-1">Units</button>
+    </div>
 
-          <div class="card-body">
-            <!-- Left side: the theory -->
-            <div class="card-theory">
-              <p>The pressure a column of mud puts on the bottom of the hole.</p>
-              <div class="formula">
-                <code>P = 0.052 × MW × TVD</code>
-                <code>Gradient = 0.052 × MW</code>
-              </div>
-              <dl class="vars">
-                <div><dt>P</dt><dd>hydrostatic pressure (psi)</dd></div>
-                <div><dt>MW</dt><dd>mud weight (ppg, pounds per gallon)</dd></div>
-                <div><dt>TVD</dt><dd>true vertical depth (ft)</dd></div>
-                <div><dt>Gradient</dt><dd>pressure added per foot of depth (psi/ft)</dd></div>
-                <div><dt>0.052</dt><dd>converts ppg into psi/ft</dd></div>
-              </dl>
-            </div>
-
-            <!-- Right side: inputs and results -->
-            <div class="card-work">
-              <form id="hydro-form" novalidate>
-                <div class="field">
-                  <label for="hydro-mw">Mud weight (MW)</label>
-                  <div class="input-unit">
-                    <input id="hydro-mw" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10">
-                    <span class="unit">ppg</span>
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="hydro-tvd">True vertical depth (TVD)</label>
-                  <div class="input-unit">
-                    <input id="hydro-tvd" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10000">
-                    <span class="unit">ft</span>
-                  </div>
-                </div>
-
-                <div class="actions">
-                  <button class="btn btn-primary" type="submit">Calculate</button>
-                  <button class="btn btn-ghost" type="button" id="hydro-example">Load example</button>
-                  <button class="btn btn-ghost" type="reset">Clear</button>
-                </div>
-                <div class="error" id="hydro-error" role="alert"></div>
-              </form>
-
-              <div class="result" id="hydro-result" aria-live="polite">
-                <p class="result-empty">Enter values and press Calculate.</p>
-              </div>
+    <!-- ===================== HYDROSTATIC ===================== -->
+    <section class="panel" role="tabpanel" id="panel-hydro" aria-labelledby="tab-hydro" tabindex="0" hidden>
+      <h2>Hydrostatic Pressure</h2>
+      <div class="calc">
+        <form id="hydro-form" novalidate>
+          <div class="field">
+            <label for="hydro-mw">Mud weight (MW)</label>
+            <div class="input-unit">
+              <input id="hydro-mw" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">ppg</span>
             </div>
           </div>
-        </article>
-
-        <!-- ---------- 02 KICK ANALYSIS & KILL SHEET (featured) ---------- -->
-        <article class="card card-featured" id="kick" aria-labelledby="kick-title">
-          <div class="card-head">
-            <span class="card-num">02</span>
-            <h3 id="kick-title">Kick Analysis &amp; Kill Sheet</h3>
-            <span class="badge">Featured</span>
-          </div>
-
-          <div class="card-body">
-            <div class="card-theory">
-              <p>After a kick, the well is shut in. These readings tell you how strong the formation is and how heavy the mud must be to kill it.</p>
-              <div class="formula">
-                <code>Pf = SIDPP + 0.052 × OMW × TVD</code>
-                <code>KMW = OMW + SIDPP ÷ (0.052 × TVD)</code>
-                <code>ICP = SCRP + SIDPP</code>
-                <code>FCP = SCRP × KMW ÷ OMW</code>
-              </div>
-              <dl class="vars">
-                <div><dt>Pf</dt><dd>formation pressure (psi)</dd></div>
-                <div><dt>SIDPP</dt><dd>shut-in drill pipe pressure (psi)</dd></div>
-                <div><dt>OMW</dt><dd>original mud weight (ppg)</dd></div>
-                <div><dt>TVD</dt><dd>true vertical depth (ft)</dd></div>
-                <div><dt>KMW</dt><dd>kill mud weight (ppg); rounded up to the next 0.1 ppg for mixing, and that value is used in FCP</dd></div>
-                <div><dt>SCRP</dt><dd>slow circulating rate pressure (psi), measured before the kick</dd></div>
-                <div><dt>ICP</dt><dd>initial circulating pressure (psi), at the start of the kill</dd></div>
-                <div><dt>FCP</dt><dd>final circulating pressure (psi), once kill mud reaches the bit</dd></div>
-              </dl>
-            </div>
-
-            <div class="card-work">
-              <form id="kick-form" novalidate>
-                <div class="field">
-                  <label for="kick-tvd">True vertical depth (TVD)</label>
-                  <div class="input-unit">
-                    <input id="kick-tvd" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10000">
-                    <span class="unit">ft</span>
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="kick-omw">Original mud weight (OMW)</label>
-                  <div class="input-unit">
-                    <input id="kick-omw" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10">
-                    <span class="unit">ppg</span>
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="kick-sidpp">Shut-in drill pipe pressure (SIDPP)</label>
-                  <div class="input-unit">
-                    <input id="kick-sidpp" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 520">
-                    <span class="unit">psi</span>
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="kick-scrp">Slow circulating rate pressure (SCRP) <span class="optional">optional</span></label>
-                  <div class="input-unit">
-                    <input id="kick-scrp" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 600">
-                    <span class="unit">psi</span>
-                  </div>
-                </div>
-
-                <div class="actions">
-                  <button class="btn btn-accent" type="submit">Calculate</button>
-                  <button class="btn btn-ghost" type="button" id="kick-example">Load example</button>
-                  <button class="btn btn-ghost" type="reset">Clear</button>
-                </div>
-                <div class="error" id="kick-error" role="alert"></div>
-              </form>
-
-              <div class="result" id="kick-result" aria-live="polite">
-                <p class="result-empty">Enter the shut-in readings and press Calculate.</p>
-              </div>
+          <div class="field">
+            <label for="hydro-tvd">True vertical depth (TVD)</label>
+            <div class="input-unit">
+              <input id="hydro-tvd" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">ft</span>
             </div>
           </div>
-        </article>
-
-        <!-- ---------- 03 EQUIVALENT MUD WEIGHT ---------- -->
-        <article class="card" id="emw" aria-labelledby="emw-title">
-          <div class="card-head">
-            <span class="card-num">03</span>
-            <h3 id="emw-title">Equivalent Mud Weight</h3>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">Calculate</button>
+            <button class="btn" type="button" id="hydro-example">Load example</button>
+            <button class="btn" type="reset">Clear</button>
           </div>
+          <div class="error" id="hydro-error" role="alert"></div>
+        </form>
 
-          <div class="card-body">
-            <div class="card-theory">
-              <p>Turns any pressure at a depth into the mud weight that would create it. This makes pressures at different depths easy to compare.</p>
-              <div class="formula">
-                <code>EMW = P ÷ (0.052 × TVD)</code>
-              </div>
-              <dl class="vars">
-                <div><dt>EMW</dt><dd>equivalent mud weight (ppg)</dd></div>
-                <div><dt>P</dt><dd>pressure at that depth (psi)</dd></div>
-                <div><dt>TVD</dt><dd>true vertical depth (ft)</dd></div>
-                <div><dt>0.052</dt><dd>converts ppg into psi/ft</dd></div>
-              </dl>
-            </div>
-
-            <div class="card-work">
-              <form id="emw-form" novalidate>
-                <div class="field">
-                  <label for="emw-p">Pressure (P)</label>
-                  <div class="input-unit">
-                    <input id="emw-p" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 5720">
-                    <span class="unit">psi</span>
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="emw-tvd">True vertical depth (TVD)</label>
-                  <div class="input-unit">
-                    <input id="emw-tvd" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10000">
-                    <span class="unit">ft</span>
-                  </div>
-                </div>
-
-                <div class="actions">
-                  <button class="btn btn-primary" type="submit">Calculate</button>
-                  <button class="btn btn-ghost" type="button" id="emw-example">Load example</button>
-                  <button class="btn btn-ghost" type="reset">Clear</button>
-                </div>
-                <div class="error" id="emw-error" role="alert"></div>
-              </form>
-
-              <div class="result" id="emw-result" aria-live="polite">
-                <p class="result-empty">Enter values and press Calculate.</p>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- ---------- 04 OILFIELD UNIT CONVERTER ---------- -->
-        <article class="card" id="converter" aria-labelledby="conv-title">
-          <div class="card-head">
-            <span class="card-num">04</span>
-            <h3 id="conv-title">Oilfield Unit Converter</h3>
-          </div>
-
-          <div class="card-body">
-            <div class="card-theory">
-              <p>Type in either box and the other one updates as you type.</p>
-              <div class="formula">
-                <code>SG = ppg ÷ 8.33</code>
-                <code>1 bar = 14.5038 psi</code>
-                <code>1 ft = 0.3048 m</code>
-              </div>
-              <dl class="vars">
-                <div><dt>ppg</dt><dd>pounds per gallon (mud weight)</dd></div>
-                <div><dt>SG</dt><dd>specific gravity, density compared with fresh water</dd></div>
-                <div><dt>8.33</dt><dd>weight of fresh water (ppg)</dd></div>
-                <div><dt>psi / bar</dt><dd>pressure units</dd></div>
-                <div><dt>ft / m</dt><dd>feet and metres</dd></div>
-              </dl>
-            </div>
-
-            <div class="card-work">
-              <form id="conv-form" novalidate>
-                <fieldset class="pair">
-                  <legend>Mud weight</legend>
-                  <div class="field">
-                    <label for="conv-ppg">Pounds per gallon</label>
-                    <div class="input-unit">
-                      <input id="conv-ppg" type="number" inputmode="decimal" step="any" min="0">
-                      <span class="unit">ppg</span>
-                    </div>
-                  </div>
-                  <span class="swap" aria-hidden="true">⇄</span>
-                  <div class="field">
-                    <label for="conv-sg">Specific gravity</label>
-                    <div class="input-unit">
-                      <input id="conv-sg" type="number" inputmode="decimal" step="any" min="0">
-                      <span class="unit">SG</span>
-                    </div>
-                  </div>
-                </fieldset>
-
-                <fieldset class="pair">
-                  <legend>Pressure</legend>
-                  <div class="field">
-                    <label for="conv-psi">Pounds per square inch</label>
-                    <div class="input-unit">
-                      <input id="conv-psi" type="number" inputmode="decimal" step="any" min="0">
-                      <span class="unit">psi</span>
-                    </div>
-                  </div>
-                  <span class="swap" aria-hidden="true">⇄</span>
-                  <div class="field">
-                    <label for="conv-bar">Bar</label>
-                    <div class="input-unit">
-                      <input id="conv-bar" type="number" inputmode="decimal" step="any" min="0">
-                      <span class="unit">bar</span>
-                    </div>
-                  </div>
-                </fieldset>
-
-                <fieldset class="pair">
-                  <legend>Depth</legend>
-                  <div class="field">
-                    <label for="conv-ft">Feet</label>
-                    <div class="input-unit">
-                      <input id="conv-ft" type="number" inputmode="decimal" step="any" min="0">
-                      <span class="unit">ft</span>
-                    </div>
-                  </div>
-                  <span class="swap" aria-hidden="true">⇄</span>
-                  <div class="field">
-                    <label for="conv-m">Metres</label>
-                    <div class="input-unit">
-                      <input id="conv-m" type="number" inputmode="decimal" step="any" min="0">
-                      <span class="unit">m</span>
-                    </div>
-                  </div>
-                </fieldset>
-
-                <div class="actions">
-                  <button class="btn btn-ghost" type="button" id="conv-example">Load example</button>
-                  <button class="btn btn-ghost" type="reset">Clear</button>
-                </div>
-                <div class="error" id="conv-error" role="alert"></div>
-              </form>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ===================== HOW WELL CONTROL WORKS ===================== -->
-    <section class="section section-dark" id="basics" aria-labelledby="basics-heading">
-      <div class="container">
-        <h2 class="section-title" id="basics-heading">How well control works</h2>
-        <p class="section-lead">The four ideas behind every number on this page.</p>
-
-        <div class="tiles">
-          <div class="tile">
-            <h3>The mud column is the primary barrier</h3>
-            <p>Mud in the hole pushes down with its hydrostatic pressure. While that pressure is at least as high as the formation pressure, oil, gas and water stay in the rock. The blowout preventer (BOP) is the second barrier.</p>
-          </div>
-          <div class="tile">
-            <h3>What a kick is</h3>
-            <p>A kick happens when formation pressure beats the mud column and formation fluid flows into the well. Warning signs include a gain in the mud pits and flow with the pumps off. The crew closes the BOP to shut the well in.</p>
-          </div>
-          <div class="tile">
-            <h3>Why Pf = SIDPP + hydrostatic</h3>
-            <p>After shut-in, the drill pipe is still full of clean mud of known weight. The bottom of the well feels that mud's hydrostatic pressure plus whatever the surface gauge shows, so the two added together equal the formation pressure.</p>
-          </div>
-          <div class="tile">
-            <h3>How ICP falls to FCP</h3>
-            <p>The kill starts at ICP, which is the slow pump pressure (SCRP) plus SIDPP. As heavier kill mud fills the drill pipe, its extra weight takes over from the surface pressure, so the pump pressure falls to FCP once kill mud reaches the bit.</p>
-          </div>
+        <div class="results" id="hydro-result" aria-live="polite">
+          <p class="empty">No results yet.</p>
         </div>
       </div>
+
+      <details class="notes">
+        <summary>Formulas &amp; notes</summary>
+        <div class="formula"><code>P = 0.052 × MW × TVD</code><code>Gradient = 0.052 × MW</code></div>
+        <dl class="vars">
+          <div><dt>P</dt><dd>hydrostatic pressure, psi</dd></div>
+          <div><dt>MW</dt><dd>mud weight, ppg (pounds per gallon)</dd></div>
+          <div><dt>TVD</dt><dd>true vertical depth, ft</dd></div>
+          <div><dt>Gradient</dt><dd>pressure increase per foot of depth, psi/ft</dd></div>
+          <div><dt>0.052</dt><dd>converts ppg to psi/ft</dd></div>
+        </dl>
+      </details>
     </section>
+
+    <!-- ===================== KICK & KILL SHEET (open by default) ===================== -->
+    <section class="panel" role="tabpanel" id="panel-kick" aria-labelledby="tab-kick" tabindex="0">
+      <h2>Kick Analysis &amp; Kill Sheet</h2>
+      <div class="calc">
+        <form id="kick-form" novalidate>
+          <div class="field">
+            <label for="kick-tvd">True vertical depth (TVD)</label>
+            <div class="input-unit">
+              <input id="kick-tvd" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">ft</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="kick-omw">Original mud weight (OMW)</label>
+            <div class="input-unit">
+              <input id="kick-omw" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">ppg</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="kick-sidpp">Shut-in drill pipe pressure (SIDPP)</label>
+            <div class="input-unit">
+              <input id="kick-sidpp" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">psi</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="kick-scrp">Slow circulating rate pressure (SCRP) <span class="optional">optional</span></label>
+            <div class="input-unit">
+              <input id="kick-scrp" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">psi</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">Calculate</button>
+            <button class="btn" type="button" id="kick-example">Load example</button>
+            <button class="btn" type="reset">Clear</button>
+            <button class="btn" type="button" id="kick-print">Print kill sheet</button>
+          </div>
+          <div class="error" id="kick-error" role="alert"></div>
+        </form>
+
+        <div class="results" id="kick-result" aria-live="polite">
+          <p class="empty">No results yet.</p>
+        </div>
+      </div>
+
+      <details class="notes">
+        <summary>Formulas &amp; notes</summary>
+        <div class="formula">
+          <code>Pf = SIDPP + 0.052 × OMW × TVD</code>
+          <code>KMW = OMW + SIDPP ÷ (0.052 × TVD)</code>
+          <code>ICP = SCRP + SIDPP</code>
+          <code>FCP = SCRP × KMW ÷ OMW</code>
+        </div>
+        <dl class="vars">
+          <div><dt>Pf</dt><dd>formation pressure, psi</dd></div>
+          <div><dt>SIDPP</dt><dd>shut-in drill pipe pressure, psi</dd></div>
+          <div><dt>OMW</dt><dd>original mud weight, ppg</dd></div>
+          <div><dt>TVD</dt><dd>true vertical depth, ft</dd></div>
+          <div><dt>KMW</dt><dd>kill mud weight, ppg. Rounded up to the next 0.1 ppg for mixing; the rounded value is used in FCP.</dd></div>
+          <div><dt>SCRP</dt><dd>slow circulating rate pressure, psi, recorded before the kick</dd></div>
+          <div><dt>ICP</dt><dd>initial circulating pressure, psi</dd></div>
+          <div><dt>FCP</dt><dd>final circulating pressure, psi, once kill mud reaches the bit</dd></div>
+        </dl>
+      </details>
+    </section>
+
+    <!-- ===================== EQUIVALENT MUD WEIGHT ===================== -->
+    <section class="panel" role="tabpanel" id="panel-emw" aria-labelledby="tab-emw" tabindex="0" hidden>
+      <h2>Equivalent Mud Weight</h2>
+      <div class="calc">
+        <form id="emw-form" novalidate>
+          <div class="field">
+            <label for="emw-p">Pressure (P)</label>
+            <div class="input-unit">
+              <input id="emw-p" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">psi</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="emw-tvd">True vertical depth (TVD)</label>
+            <div class="input-unit">
+              <input id="emw-tvd" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">ft</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">Calculate</button>
+            <button class="btn" type="button" id="emw-example">Load example</button>
+            <button class="btn" type="reset">Clear</button>
+          </div>
+          <div class="error" id="emw-error" role="alert"></div>
+        </form>
+
+        <div class="results" id="emw-result" aria-live="polite">
+          <p class="empty">No results yet.</p>
+        </div>
+      </div>
+
+      <details class="notes">
+        <summary>Formulas &amp; notes</summary>
+        <div class="formula"><code>EMW = P ÷ (0.052 × TVD)</code></div>
+        <dl class="vars">
+          <div><dt>EMW</dt><dd>equivalent mud weight, ppg</dd></div>
+          <div><dt>P</dt><dd>pressure at the depth of interest, psi</dd></div>
+          <div><dt>TVD</dt><dd>true vertical depth, ft</dd></div>
+          <div><dt>0.052</dt><dd>converts ppg to psi/ft</dd></div>
+        </dl>
+      </details>
+    </section>
+
+    <!-- ===================== MAASP ===================== -->
+    <section class="panel" role="tabpanel" id="panel-maasp" aria-labelledby="tab-maasp" tabindex="0" hidden>
+      <h2>MAASP</h2>
+      <div class="calc">
+        <form id="maasp-form" novalidate>
+          <div class="field">
+            <label for="maasp-lot">Leak-off test EMW (LOT EMW)</label>
+            <div class="input-unit">
+              <input id="maasp-lot" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">ppg</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="maasp-mw">Current mud weight (MW)</label>
+            <div class="input-unit">
+              <input id="maasp-mw" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">ppg</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="maasp-shoe">Casing shoe TVD</label>
+            <div class="input-unit">
+              <input id="maasp-shoe" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">ft</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit">Calculate</button>
+            <button class="btn" type="button" id="maasp-example">Load example</button>
+            <button class="btn" type="reset">Clear</button>
+          </div>
+          <div class="error" id="maasp-error" role="alert"></div>
+        </form>
+
+        <div class="results" id="maasp-result" aria-live="polite">
+          <p class="empty">No results yet.</p>
+        </div>
+      </div>
+
+      <details class="notes">
+        <summary>Formulas &amp; notes</summary>
+        <div class="formula"><code>MAASP = (LOT EMW − MW) × 0.052 × Shoe TVD</code></div>
+        <dl class="vars">
+          <div><dt>MAASP</dt><dd>maximum allowable annular surface pressure, psi</dd></div>
+          <div><dt>LOT EMW</dt><dd>leak-off test equivalent mud weight at the shoe, ppg</dd></div>
+          <div><dt>MW</dt><dd>current mud weight in the hole, ppg</dd></div>
+          <div><dt>Shoe TVD</dt><dd>true vertical depth of the casing shoe, ft</dd></div>
+          <div><dt>0.052</dt><dd>converts ppg to psi/ft</dd></div>
+        </dl>
+        <p>MAASP falls when mud weight goes up. Recalculate it after every change in mud weight.</p>
+      </details>
+    </section>
+
+    <!-- ===================== UNIT CONVERTER ===================== -->
+    <section class="panel" role="tabpanel" id="panel-units" aria-labelledby="tab-units" tabindex="0" hidden>
+      <h2>Unit Converter</h2>
+      <p class="panel-note">Type in either box; the other updates as you type.</p>
+      <form id="conv-form" class="converter" novalidate>
+        <fieldset class="pair">
+          <legend>Mud weight</legend>
+          <div class="field">
+            <label for="conv-ppg">Pounds per gallon</label>
+            <div class="input-unit">
+              <input id="conv-ppg" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">ppg</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="conv-sg">Specific gravity</label>
+            <div class="input-unit">
+              <input id="conv-sg" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">SG</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="pair">
+          <legend>Pressure</legend>
+          <div class="field">
+            <label for="conv-psi">Pounds per square inch</label>
+            <div class="input-unit">
+              <input id="conv-psi" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">psi</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="conv-bar">Bar</label>
+            <div class="input-unit">
+              <input id="conv-bar" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">bar</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="pair">
+          <legend>Depth</legend>
+          <div class="field">
+            <label for="conv-ft">Feet</label>
+            <div class="input-unit">
+              <input id="conv-ft" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">ft</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="conv-m">Metres</label>
+            <div class="input-unit">
+              <input id="conv-m" type="number" inputmode="decimal" step="any" min="0">
+              <span class="unit">m</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button class="btn" type="button" id="conv-example">Load example</button>
+          <button class="btn" type="reset">Clear</button>
+        </div>
+        <div class="error" id="conv-error" role="alert"></div>
+      </form>
+
+      <details class="notes">
+        <summary>Formulas &amp; notes</summary>
+        <div class="formula"><code>SG = ppg ÷ 8.33</code><code>1 bar = 14.5038 psi</code><code>1 ft = 0.3048 m</code></div>
+        <dl class="vars">
+          <div><dt>ppg</dt><dd>pounds per gallon</dd></div>
+          <div><dt>SG</dt><dd>specific gravity, density relative to fresh water</dd></div>
+          <div><dt>8.33</dt><dd>density of fresh water, ppg</dd></div>
+          <div><dt>psi, bar</dt><dd>pressure units</dd></div>
+          <div><dt>ft, m</dt><dd>feet and metres</dd></div>
+        </dl>
+      </details>
+    </section>
+
+    <!-- ===================== PRINTED KILL SHEET =====================
+         Hidden on screen. script.js fills it in when "Print kill sheet"
+         is pressed, and the print styles show only this section. -->
+    <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
   </main>
 
   <!-- ===================== FOOTER ===================== -->
   <footer class="footer">
-    <div class="container footer-inner">
-      <p class="footer-credit">Built by Emmanuel Morris · Petroleum &amp; Gas Engineering</p>
-      <p class="footer-links">
-        <a href="https://github.com/Emmyrollz">GitHub</a>
-        <!-- Add your LinkedIn link here later:
+    <div class="wrap">
+      <p>Emmanuel Morris · <a href="https://github.com/emmanuel-morris">GitHub</a>
+        <!-- Add LinkedIn later:
         · <a href="https://www.linkedin.com/in/YOUR-PROFILE">LinkedIn</a>
         -->
       </p>
-      <p class="footer-note">Standard oilfield formulas in field units. For quick checks; confirm against your rig's approved kill sheet.</p>
+      <p>Standard oilfield formulas, field units. Confirm against your rig's approved kill sheet.</p>
     </div>
   </footer>
 
